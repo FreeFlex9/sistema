@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AreaController;
+use App\Http\Controllers\Atendimento\AtendimentoController;
+use App\Http\Controllers\Atendimento\WebhookMetaController;
 use App\Http\Controllers\EstrategiaController;
 use App\Http\Controllers\MetaController;
 use App\Http\Controllers\PainelController;
@@ -8,6 +10,10 @@ use App\Http\Controllers\SincronizacaoController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
+
+// Webhook do app da Meta (WhatsApp, Instagram, Messenger): sem login, conferido pela assinatura do app.
+Route::get('/webhooks/meta', [WebhookMetaController::class, 'verificar'])->name('webhooks.meta.verificar');
+Route::post('/webhooks/meta', [WebhookMetaController::class, 'receber'])->middleware('throttle:600,1')->name('webhooks.meta');
 
 Route::middleware([
     'auth:sanctum',
@@ -25,6 +31,11 @@ Route::middleware([
     Route::put('/estrategias/{estrategia}', [EstrategiaController::class, 'update'])->name('estrategias.update');
     Route::delete('/estrategias/{estrategia}', [EstrategiaController::class, 'destroy'])->name('estrategias.destroy');
     Route::post('/estrategias/{estrategia}/acompanhamento', [EstrategiaController::class, 'acompanhar'])->name('estrategias.acompanhar');
+
+    Route::get('/atendimento', [AtendimentoController::class, 'index'])->name('atendimento.index');
+    Route::post('/atendimento/sincronizar', [AtendimentoController::class, 'sincronizar'])->middleware('throttle:10,1')->name('atendimento.sincronizar');
+    Route::post('/atendimento/{conversa}/mensagens', [AtendimentoController::class, 'responder'])->name('atendimento.responder');
+    Route::patch('/atendimento/{conversa}', [AtendimentoController::class, 'atualizar'])->name('atendimento.atualizar');
 
     Route::post('/sincronizar', [SincronizacaoController::class, 'store'])->middleware('throttle:6,1')->name('sincronizar');
 });

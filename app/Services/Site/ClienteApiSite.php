@@ -7,7 +7,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
-/** Cliente da API de gestão do site (GET /api/gestao/v1/...), autenticado pela chave do sistema. */
+/** Cliente da API de gestão do site (/api/gestao/v1/...), autenticado pela chave do sistema. */
 class ClienteApiSite
 {
     /** @return array<string, mixed> áreas e indicadores do site (sem valores) */
@@ -22,11 +22,42 @@ class ClienteApiSite
         return $this->get('/resumo', ['de' => $de, 'ate' => $ate]);
     }
 
-    /** @param  array<string, string>  $consulta */
+    /**
+     * Mensagens das conversas de Suporte do site e do app com id maior que $apos.
+     *
+     * @return array{mensagens: list<array<string, mixed>>, ultimo_id: int, tem_mais: bool}
+     */
+    public function mensagensAtendimento(int $apos, int $limite): array
+    {
+        return $this->get('/atendimento/mensagens', ['apos' => $apos, 'limite' => $limite]);
+    }
+
+    /**
+     * Responde como "Suporte FreeFlex" na conversa de Suporte da pessoa (geral ou da demanda).
+     *
+     * @return array{id: int, texto: string, enviada_em: string}
+     */
+    public function responderAtendimento(string $tipo, int $id, ?int $demandaId, string $texto): array
+    {
+        return $this->enviar('post', '/atendimento/mensagens', ['tipo' => $tipo, 'id' => $id, 'demanda_id' => $demandaId, 'texto' => $texto]);
+    }
+
+    public function marcarAtendimentoLido(string $tipo, int $id, ?int $demandaId): void
+    {
+        $this->enviar('post', '/atendimento/lidas', ['tipo' => $tipo, 'id' => $id, 'demanda_id' => $demandaId]);
+    }
+
+    /** @param  array<string, mixed>  $consulta */
     private function get(string $caminho, array $consulta = []): array
     {
+        return $this->enviar('get', $caminho, $consulta);
+    }
+
+    /** @param  array<string, mixed>  $dados */
+    private function enviar(string $metodo, string $caminho, array $dados = []): array
+    {
         try {
-            $resposta = $this->http()->get('/api/gestao/v1'.$caminho, $consulta);
+            $resposta = $this->http()->{$metodo}('/api/gestao/v1'.$caminho, $dados);
         } catch (ConnectionException $e) {
             throw new SiteIndisponivelException('Não foi possível conectar ao site: '.$e->getMessage(), previous: $e);
         }
@@ -61,7 +92,8 @@ class ClienteApiSite
         return match ($resposta->status()) {
             401 => 'O site recusou a chave (FREEFLEX_API_TOKEN diferente da GESTAO_API_TOKEN do site).',
             503 => 'A API de gestão está desligada no site (falta GESTAO_API_TOKEN no .env do site).',
-            404 => 'O site ainda não tem a API de gestão (atualize o site).',
+            404 => 'O site não achou o que foi pedido (ou ainda não tem esta parte da API de gestão: atualize o site).',
+            422 => 'O site recusou os dados: '.($resposta->json('message') ?? 'dados inválidos').'.',
             default => 'O site respondeu com erro '.$resposta->status().'.',
         };
     }

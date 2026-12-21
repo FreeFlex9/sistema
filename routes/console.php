@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Services\Atendimento\SuporteSiteService;
 use App\Services\Site\SincronizacaoService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -44,3 +45,9 @@ Artisan::command('usuario:criar {email} {nome}', function (string $email, string
 // Exige o cron do Laravel: * * * * * php artisan schedule:run
 Schedule::call(fn (SincronizacaoService $servico) => $servico->sincronizar('agendada'))
     ->name('site:sincronizar')->hourly()->withoutOverlapping();
+
+Artisan::command('atendimento:sincronizar-site', function (SuporteSiteService $suporte) {
+    $this->info($suporte->sincronizar().' mensagens novas do Suporte do site e do app.');
+})->purpose('Traz para a caixa de atendimento as conversas de Suporte do site e do app');
+
+Schedule::command('atendimento:sincronizar-site')->everyMinute()->withoutOverlapping()->when(fn () => config('freeflex.url') && config('freeflex.token'));
