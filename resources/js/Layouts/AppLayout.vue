@@ -54,6 +54,9 @@ const logout = () => {
                                 <NavLink :href="route('estrategias.index')" :active="route().current('estrategias.*')">
                                     Estratégias
                                 </NavLink>
+                                <NavLink :href="route('atendimento.index')" :active="route().current('atendimento.*')">
+                                    Atendimento
+                                </NavLink>
                             </div>
                         </div>
 
@@ -199,6 +202,9 @@ const logout = () => {
                         </ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('estrategias.index')" :active="route().current('estrategias.*')">
                             Estratégias
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('atendimento.index')" :active="route().current('atendimento.*')">
+                            Atendimento
                         </ResponsiveNavLink>
                     </div>
 

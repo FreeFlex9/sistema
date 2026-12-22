@@ -10,6 +10,14 @@ Gestão (GEROT). Interface e nomes em português.
 - Os indicadores (rótulo, formato, se maior é melhor, destaque) vêm prontos do site: indicador novo se cria no site, não aqui.
 - Gestão (`PainelService::geral`) junta os destaques das 7 áreas, as metas (mensais, comparadas com "Este mês") e as estratégias
   com acompanhamento (`estrategias`, `estrategia_atualizacoes`).
+- **Atendimento** (omnichannel, `/atendimento`, `Services/Atendimento`, `config/atendimento.php`): caixa única com WhatsApp,
+  Instagram Direct e Messenger (webhook do app da Meta em `/webhooks/meta`, conferido por `X-Hub-Signature-256` com
+  `META_APP_SECRET`; fora do CSRF) e o Suporte do site e do app (`SuporteSiteService`, busca a cada minuto em
+  `/api/gestao/v1/atendimento/mensagens?apos=` a partir do maior `site_mensagem_id`). Tudo entra por
+  `CaixaAtendimentoService::receber()`, que junta a mesma pessoa num `Contato` (cadastro do site, telefone com e sem o nono
+  dígito em `Support/Telefone`, e-mail) e não duplica (`id_externo`, `site_mensagem_id`). A resposta sai pelo canal de origem
+  (`RespostaService`: Cloud API do WhatsApp, Send API da página para Messenger/Instagram, `POST /atendimento/mensagens` do
+  site); Meta só até 24 h após a última mensagem da pessoa. Mensagem nova reabre a conversa resolvida.
 - Cadastro aberto desligado: usuários com `php artisan usuario:criar {email} {nome}`.
 
 <laravel-boost-guidelines>
