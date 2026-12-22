@@ -49,7 +49,10 @@ const logout = () => {
                             <!-- Navigation Links -->
                             <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                                    Dashboard
+                                    Gestão (GEROT)
+                                </NavLink>
+                                <NavLink :href="route('estrategias.index')" :active="route().current('estrategias.*')">
+                                    Estratégias
                                 </NavLink>
                             </div>
                         </div>
@@ -135,11 +138,11 @@ const logout = () => {
                                     <template #content>
                                         <!-- Account Management -->
                                         <div class="block px-4 py-2 text-xs text-gray-400">
-                                            Manage Account
+                                            Minha conta
                                         </div>
 
                                         <DropdownLink :href="route('profile.show')">
-                                            Profile
+                                            Perfil
                                         </DropdownLink>
 
                                         <DropdownLink v-if="$page.props.jetstream.hasApiFeatures" :href="route('api-tokens.index')">
@@ -151,7 +154,7 @@ const logout = () => {
                                         <!-- Authentication -->
                                         <form @submit.prevent="logout">
                                             <DropdownLink as="button">
-                                                Log Out
+                                                Sair
                                             </DropdownLink>
                                         </form>
                                     </template>
@@ -192,7 +195,10 @@ const logout = () => {
                 <div :class="{'block': showingNavigationDropdown, 'hidden': ! showingNavigationDropdown}" class="sm:hidden">
                     <div class="pt-2 pb-3 space-y-1">
                         <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                            Dashboard
+                            Gestão (GEROT)
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('estrategias.index')" :active="route().current('estrategias.*')">
+                            Estratégias
                         </ResponsiveNavLink>
                     </div>
 
@@ -215,7 +221,7 @@ const logout = () => {
 
                         <div class="mt-3 space-y-1">
                             <ResponsiveNavLink :href="route('profile.show')" :active="route().current('profile.show')">
-                                Profile
+                                Perfil
                             </ResponsiveNavLink>
 
                             <ResponsiveNavLink v-if="$page.props.jetstream.hasApiFeatures" :href="route('api-tokens.index')" :active="route().current('api-tokens.index')">
@@ -225,7 +231,7 @@ const logout = () => {
                             <!-- Authentication -->
                             <form method="POST" @submit.prevent="logout">
                                 <ResponsiveNavLink as="button">
-                                    Log Out
+                                    Sair
                                 </ResponsiveNavLink>
                             </form>
 
@@ -272,6 +278,23 @@ const logout = () => {
                     </div>
                 </div>
             </nav>
+
+            <!-- Áreas -->
+            <div class="bg-white border-b border-gray-200">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1 overflow-x-auto">
+                    <Link
+                        v-for="area in $page.props.areas"
+                        :key="area.chave"
+                        :href="area.chave === 'gestao' ? route('dashboard') : route('areas.show', area.chave)"
+                        class="whitespace-nowrap px-3 py-2 text-sm border-b-2 transition"
+                        :class="(area.chave === 'gestao' ? route().current('dashboard') : route().current('areas.show', area.chave))
+                            ? 'border-indigo-500 text-gray-900 font-medium'
+                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'"
+                    >
+                        {{ area.rotulo }}
+                    </Link>
+                </div>
+            </div>
 
             <!-- Page Heading -->
             <header v-if="$slots.header" class="bg-white shadow">

@@ -1,8 +1,46 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
+use App\Models\User;
+use App\Services\Site\SincronizacaoService;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schedule;
+use Illuminate\Support\Facades\Validator;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Artisan::command('site:sincronizar', function (SincronizacaoService $servico) {
+    $registro = $servico->sincronizar('comando');
+
+    if ($registro->sucesso) {
+        $this->info('Dados do site atualizados.');
+
+        return 0;
+    }
+
+    $this->error('Falha ao buscar os dados do site: '.$registro->erro);
+
+    return 1;
+})->purpose('Busca na API de gestão do site os indicadores de todas as áreas');
+
+Artisan::command('usuario:criar {email} {nome}', function (string $email, string $nome) {
+    $senha = (string) $this->secret('Senha (mínimo 8 caracteres)');
+
+    $validacao = Validator::make(['email' => $email, 'senha' => $senha], [
+        'email' => ['required', 'email', 'unique:users,email'],
+        'senha' => ['required', 'string', 'min:8'],
+    ]);
+
+    if ($validacao->fails()) {
+        $this->error($validacao->errors()->first());
+
+        return 1;
+    }
+
+    (new User)->forceFill(['name' => $nome, 'email' => $email, 'password' => Hash::make($senha), 'email_verified_at' => now()])->save();
+    $this->info("Usuário {$email} criado.");
+
+    return 0;
+})->purpose('Cria um usuário de acesso ao sistema de gestão (o cadastro aberto fica desligado)');
+
+// Exige o cron do Laravel: * * * * * php artisan schedule:run
+Schedule::call(fn (SincronizacaoService $servico) => $servico->sincronizar('agendada'))
+    ->name('site:sincronizar')->hourly()->withoutOverlapping();
