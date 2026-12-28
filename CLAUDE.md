@@ -23,6 +23,10 @@ Gestão (GEROT). Interface e nomes em português.
   escreveu) e conversas diretas (só as duas pessoas leem, nem o administrador). Mensagens levam resultados das áreas com o valor
   da hora do envio, lido no servidor: destaques de todas as áreas e os demais indicadores só das áreas da pessoa
   (`ResultadosService`). `comunicacao:resumo-semanal` publica os destaques no mural às segundas, 8h.
+- **Modo escuro** (Perfil › Aparência, `users.tema` = `claro`/`escuro`, classe `dark` no `<html>`): as cores dos dois temas ficam em
+  `tailwind.cores.js`, que troca as classes normais do Tailwind (`bg-white`, `text-gray-600`, `bg-amber-100`...) por variáveis.
+  Tela nova já sai certa nos dois temas sem `dark:`; não use cor fixa (`text-[#...]`, `fill="#..."`), e sim `text-negativo`,
+  `text-positivo`, `text-apoio`, `bg-grafico` etc.
 - Cadastro aberto desligado: usuários com `php artisan usuario:criar {email} {nome}`.
 
 <laravel-boost-guidelines>

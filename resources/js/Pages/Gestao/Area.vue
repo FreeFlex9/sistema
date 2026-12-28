@@ -120,11 +120,11 @@ function abrirEstrategia(e = null) {
                                 </div>
                                 <div class="flex-1">
                                     <div class="h-2 bg-gray-100 rounded-full overflow-hidden" role="progressbar" :aria-valuenow="m.progresso ?? 0" aria-valuemin="0" aria-valuemax="100" :aria-label="m.rotulo">
-                                        <div class="h-full rounded-full" :class="m.atingida ? 'bg-[#0aac23]' : 'bg-[#257de0]'" :style="{ width: `${m.progresso ?? 0}%` }" />
+                                        <div class="h-full rounded-full" :class="m.atingida ? 'bg-concluido' : 'bg-grafico'" :style="{ width: `${m.progresso ?? 0}%` }" />
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-3 text-xs">
-                                    <span v-if="m.atingida === true" class="text-[#006c10] font-medium">✓ Atingida</span>
+                                    <span v-if="m.atingida === true" class="text-positivo font-medium">✓ Atingida</span>
                                     <span v-else-if="m.atingida === false" class="text-gray-600">{{ m.progresso }}% da meta</span>
                                     <span v-else class="text-gray-400">sem dado</span>
                                     <button type="button" class="text-red-600 hover:underline" @click="removerMeta(m)">Remover</button>
