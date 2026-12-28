@@ -44,9 +44,12 @@ final class Areas
         return self::TODAS[$area]['rotulo'] ?? $area;
     }
 
-    /** @return list<array{chave: string, rotulo: string, descricao: string}> */
-    public static function lista(): array
+    /**
+     * @param  list<string>|null  $chaves  só estas áreas (null = todas)
+     * @return list<array{chave: string, rotulo: string, descricao: string}>
+     */
+    public static function lista(?array $chaves = null): array
     {
-        return array_map(fn (string $chave) => ['chave' => $chave, ...self::TODAS[$chave]], self::chaves());
+        return array_map(fn (string $chave) => ['chave' => $chave, ...self::TODAS[$chave]], $chaves ?? self::chaves());
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\Areas;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -21,6 +22,14 @@ class User extends Authenticatable
     use HasProfilePhoto;
     use Notifiable;
     use TwoFactorAuthenticatable;
+
+    public const MENSAGEM_DESATIVADO = 'Seu acesso está desativado. Fale com o administrador do sistema.';
+
+    /** @var array<string, mixed> */
+    protected $attributes = [
+        'admin' => false,
+        'ativo' => true,
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -64,6 +73,24 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'admin' => 'boolean',
+            'areas' => 'array',
+            'ativo' => 'boolean',
         ];
+    }
+
+    /**
+     * Áreas que a pessoa pode abrir, na ordem do sistema. O administrador vê todas.
+     *
+     * @return list<string>
+     */
+    public function areasPermitidas(): array
+    {
+        return $this->admin ? Areas::chaves() : array_values(array_intersect(Areas::chaves(), $this->areas ?? []));
+    }
+
+    public function podeVerArea(string $area): bool
+    {
+        return in_array($area, $this->areasPermitidas(), true);
     }
 }

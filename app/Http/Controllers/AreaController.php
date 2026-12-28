@@ -8,6 +8,7 @@ use App\Support\Areas;
 use App\Support\Periodos;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,6 +22,8 @@ class AreaController extends Controller
         if ($area === Areas::GESTAO) {
             return redirect()->route('dashboard', $request->only('periodo'));
         }
+
+        Gate::authorize('ver-area', $area);
 
         $periodo = PainelController::periodo($request);
 

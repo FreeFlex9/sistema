@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Estrategia;
 use App\Services\PainelService;
-use App\Support\Areas;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -16,12 +16,15 @@ class EstrategiaController extends Controller
 {
     public function index(Request $request): Response
     {
+        $permitidas = $request->user()->areasPermitidas();
+
         $filtros = $request->validate([
-            'area' => ['nullable', Rule::in(Areas::chaves())],
+            'area' => ['nullable', Rule::in($permitidas)],
             'status' => ['nullable', Rule::in(array_keys(Estrategia::STATUS))],
         ]);
 
         $estrategias = Estrategia::query()
+            ->whereIn('area', $permitidas)
             ->when($filtros['area'] ?? null, fn ($q, $area) => $q->where('area', $area))
             ->when($filtros['status'] ?? null, fn ($q, $status) => $q->where('status', $status))
             ->with(['atualizacoes.user:id,name'])
@@ -51,6 +54,8 @@ class EstrategiaController extends Controller
 
     public function update(Request $request, Estrategia $estrategia): RedirectResponse
     {
+        Gate::authorize('ver-area', $estrategia->area);
+
         $estrategia->update($this->validar($request));
 
         return back()->with('flash.banner', 'Estratégia atualizada.');
@@ -58,6 +63,8 @@ class EstrategiaController extends Controller
 
     public function destroy(Estrategia $estrategia): RedirectResponse
     {
+        Gate::authorize('ver-area', $estrategia->area);
+
         $estrategia->delete();
 
         return back()->with('flash.banner', 'Estratégia excluída.');
@@ -66,6 +73,8 @@ class EstrategiaController extends Controller
     /** Registra o acompanhamento e, se informados, o novo status e o progresso. */
     public function acompanhar(Request $request, Estrategia $estrategia): RedirectResponse
     {
+        Gate::authorize('ver-area', $estrategia->area);
+
         $dados = $request->validate([
             'texto' => ['required', 'string', 'max:5000'],
             'status' => ['nullable', Rule::in(array_keys(Estrategia::STATUS))],
@@ -85,7 +94,7 @@ class EstrategiaController extends Controller
     private function validar(Request $request): array
     {
         return $request->validate([
-            'area' => ['required', Rule::in(Areas::chaves())],
+            'area' => ['required', Rule::in($request->user()->areasPermitidas())],
             'titulo' => ['required', 'string', 'max:255'],
             'descricao' => ['nullable', 'string', 'max:5000'],
             'responsavel' => ['nullable', 'string', 'max:255'],

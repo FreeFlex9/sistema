@@ -4,13 +4,14 @@ namespace Database\Factories;
 
 use App\Models\Team;
 use App\Models\User;
+use App\Support\Areas;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Laravel\Jetstream\Features;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -36,7 +37,26 @@ class UserFactory extends Factory
             'remember_token' => Str::random(10),
             'profile_photo_path' => null,
             'current_team_id' => null,
+            'admin' => false,
+            'areas' => Areas::chaves(),
+            'ativo' => true,
         ];
+    }
+
+    public function admin(): static
+    {
+        return $this->state(['admin' => true, 'areas' => null]);
+    }
+
+    /** @param  list<string>  $areas */
+    public function comAreas(array $areas): static
+    {
+        return $this->state(['areas' => $areas]);
+    }
+
+    public function desativado(): static
+    {
+        return $this->state(['ativo' => false]);
     }
 
     /**

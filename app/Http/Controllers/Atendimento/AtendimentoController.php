@@ -12,6 +12,7 @@ use App\Services\Atendimento\SuporteSiteService;
 use App\Services\Site\ClienteApiSite;
 use App\Services\Site\SiteIndisponivelException;
 use App\Support\Canais;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -64,7 +65,7 @@ class AtendimentoController extends Controller
             'contagem' => $this->contagem(),
             'canais' => Canais::lista(),
             'status_conversa' => Conversa::STATUS,
-            'atendentes' => User::orderBy('name')->get(['id', 'name']),
+            'atendentes' => $this->atendentes()->map->only(['id', 'name'])->values(),
         ]);
     }
 
@@ -85,7 +86,7 @@ class AtendimentoController extends Controller
     {
         $dados = $request->validate([
             'status' => ['sometimes', Rule::in(array_keys(Conversa::STATUS))],
-            'user_id' => ['sometimes', 'nullable', 'exists:users,id'],
+            'user_id' => ['sometimes', 'nullable', Rule::in($this->atendentes()->modelKeys())],
         ]);
 
         $conversa->update($dados);
@@ -103,6 +104,12 @@ class AtendimentoController extends Controller
         }
 
         return back()->with('flash', ['banner' => $novas ? "{$novas} mensagens novas do site e do app." : 'Nenhuma mensagem nova do site e do app.', 'bannerStyle' => 'success']);
+    }
+
+    /** @return Collection<int, User> usuários ativos com acesso ao atendimento */
+    private function atendentes(): Collection
+    {
+        return User::where('ativo', true)->orderBy('name')->get()->filter(fn (User $usuario) => $usuario->can('atender'));
     }
 
     /** Zera as não lidas e, no Suporte do site, avisa o site (as mensagens ficam lidas também no Admin). */

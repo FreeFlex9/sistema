@@ -33,7 +33,13 @@ class HandleInertiaRequests extends Middleware
     {
         return [
             ...parent::share($request),
-            'areas' => Areas::lista(),
+            // Só as áreas que a pessoa pode abrir. O bloqueio de verdade fica no servidor (AppServiceProvider).
+            'areas' => fn () => Areas::lista($request->user()?->areasPermitidas() ?? []),
+            'permissoes' => fn () => [
+                'areas' => $request->user()?->areasPermitidas() ?? [],
+                'atendimento' => $request->user()?->can('atender') ?? false,
+                'usuarios' => $request->user()?->can('gerenciar-usuarios') ?? false,
+            ],
             'ziggy' => fn () => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),

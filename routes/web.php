@@ -32,10 +32,12 @@ Route::middleware([
     Route::delete('/estrategias/{estrategia}', [EstrategiaController::class, 'destroy'])->name('estrategias.destroy');
     Route::post('/estrategias/{estrategia}/acompanhamento', [EstrategiaController::class, 'acompanhar'])->name('estrategias.acompanhar');
 
-    Route::get('/atendimento', [AtendimentoController::class, 'index'])->name('atendimento.index');
-    Route::post('/atendimento/sincronizar', [AtendimentoController::class, 'sincronizar'])->middleware('throttle:10,1')->name('atendimento.sincronizar');
-    Route::post('/atendimento/{conversa}/mensagens', [AtendimentoController::class, 'responder'])->name('atendimento.responder');
-    Route::patch('/atendimento/{conversa}', [AtendimentoController::class, 'atualizar'])->name('atendimento.atualizar');
+    Route::middleware('can:atender')->group(function () {
+        Route::get('/atendimento', [AtendimentoController::class, 'index'])->name('atendimento.index');
+        Route::post('/atendimento/sincronizar', [AtendimentoController::class, 'sincronizar'])->middleware('throttle:10,1')->name('atendimento.sincronizar');
+        Route::post('/atendimento/{conversa}/mensagens', [AtendimentoController::class, 'responder'])->name('atendimento.responder');
+        Route::patch('/atendimento/{conversa}', [AtendimentoController::class, 'atualizar'])->name('atendimento.atualizar');
+    });
 
     Route::post('/sincronizar', [SincronizacaoController::class, 'store'])->middleware('throttle:6,1')->name('sincronizar');
 });
