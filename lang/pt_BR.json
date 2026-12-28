@@ -1,0 +1,8 @@
+{
+    "The provided password does not match your current password.": "A senha atual está incorreta.",
+    "The password is incorrect.": "A senha está incorreta.",
+    "The provided password was incorrect.": "A senha está incorreta.",
+    "The provided two factor authentication code was invalid.": "O código de verificação não é válido.",
+    "The provided two factor recovery code was invalid.": "O código de recuperação não é válido.",
+    "This password does not match our records.": "A senha está incorreta."
+}
