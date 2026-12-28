@@ -1,16 +1,25 @@
 <script setup>
-import { ref } from 'vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { Head, Link, router, usePage, usePoll } from '@inertiajs/vue3';
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import Banner from '@/Components/Banner.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
+import FaixaVerComo from '@/Components/FaixaVerComo.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 
 defineProps({
     title: String,
 });
+
+// Aviso de mensagens novas da Comunicação em qualquer tela.
+usePoll(60000, { only: ['comunicacao_nao_lidas'] });
+
+const page = usePage();
+
+// A dashboard manda `areas` com todas as áreas do resumo; o menu mostra só as que a pessoa pode abrir.
+const areasPermitidas = computed(() => page.props.areas.filter((area) => page.props.permissoes.areas.includes(area.chave)));
 
 const showingNavigationDropdown = ref(false);
 
@@ -31,6 +40,8 @@ const logout = () => {
     <div>
         <Head :title="title" />
 
+        <FaixaVerComo />
+
         <Banner />
 
         <div class="min-h-screen bg-gray-100">
@@ -49,13 +60,20 @@ const logout = () => {
                             <!-- Navigation Links -->
                             <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                                 <NavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                                    Gestão (GEROT)
+                                    Dashboard
                                 </NavLink>
                                 <NavLink :href="route('estrategias.index')" :active="route().current('estrategias.*')">
                                     Estratégias
                                 </NavLink>
-                                <NavLink :href="route('atendimento.index')" :active="route().current('atendimento.*')">
+                                <NavLink v-if="$page.props.permissoes.atendimento" :href="route('atendimento.index')" :active="route().current('atendimento.*')">
                                     Atendimento
+                                </NavLink>
+                                <NavLink :href="route('comunicacao.index')" :active="route().current('comunicacao.*')">
+                                    Comunicação
+                                    <span v-if="$page.props.comunicacao_nao_lidas" class="ms-2 bg-indigo-600 text-white text-xs rounded-full px-2" :aria-label="`${$page.props.comunicacao_nao_lidas} mensagens não lidas`">{{ $page.props.comunicacao_nao_lidas }}</span>
+                                </NavLink>
+                                <NavLink v-if="$page.props.permissoes.usuarios" :href="route('usuarios.index')" :active="route().current('usuarios.*')">
+                                    Usuários
                                 </NavLink>
                             </div>
                         </div>
@@ -121,7 +139,10 @@ const logout = () => {
 
                             <!-- Settings Dropdown -->
                             <div class="ms-3 relative">
-                                <Dropdown align="right" width="48">
+                                <!-- No "Ver como" não há Perfil nem Sair: seriam os da conta do administrador. -->
+                                <span v-if="$page.props.ver_como" class="px-3 py-2 text-sm font-medium text-gray-500">{{ $page.props.auth.user.name }}</span>
+
+                                <Dropdown v-else align="right" width="48">
                                     <template #trigger>
                                         <button v-if="$page.props.jetstream.managesProfilePhotos" class="flex text-sm border-2 border-transparent rounded-full focus:outline-none focus:border-gray-300 transition">
                                             <img class="size-8 rounded-full object-cover" :src="$page.props.auth.user.profile_photo_url" :alt="$page.props.auth.user.name">
@@ -198,13 +219,20 @@ const logout = () => {
                 <div :class="{'block': showingNavigationDropdown, 'hidden': ! showingNavigationDropdown}" class="sm:hidden">
                     <div class="pt-2 pb-3 space-y-1">
                         <ResponsiveNavLink :href="route('dashboard')" :active="route().current('dashboard')">
-                            Gestão (GEROT)
+                            Dashboard
                         </ResponsiveNavLink>
                         <ResponsiveNavLink :href="route('estrategias.index')" :active="route().current('estrategias.*')">
                             Estratégias
                         </ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('atendimento.index')" :active="route().current('atendimento.*')">
+                        <ResponsiveNavLink v-if="$page.props.permissoes.atendimento" :href="route('atendimento.index')" :active="route().current('atendimento.*')">
                             Atendimento
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('comunicacao.index')" :active="route().current('comunicacao.*')">
+                            Comunicação
+                            <span v-if="$page.props.comunicacao_nao_lidas" class="ms-2 bg-indigo-600 text-white text-xs rounded-full px-2" :aria-label="`${$page.props.comunicacao_nao_lidas} mensagens não lidas`">{{ $page.props.comunicacao_nao_lidas }}</span>
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink v-if="$page.props.permissoes.usuarios" :href="route('usuarios.index')" :active="route().current('usuarios.*')">
+                            Usuários
                         </ResponsiveNavLink>
                     </div>
 
@@ -225,7 +253,7 @@ const logout = () => {
                             </div>
                         </div>
 
-                        <div class="mt-3 space-y-1">
+                        <div v-if="!$page.props.ver_como" class="mt-3 space-y-1">
                             <ResponsiveNavLink :href="route('profile.show')" :active="route().current('profile.show')">
                                 Perfil
                             </ResponsiveNavLink>
@@ -289,7 +317,7 @@ const logout = () => {
             <div class="bg-white border-b border-gray-200">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1 overflow-x-auto">
                     <Link
-                        v-for="area in $page.props.areas"
+                        v-for="area in areasPermitidas"
                         :key="area.chave"
                         :href="area.chave === 'gestao' ? route('dashboard') : route('areas.show', area.chave)"
                         class="whitespace-nowrap px-3 py-2 text-sm border-b-2 transition"

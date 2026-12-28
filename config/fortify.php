@@ -162,7 +162,7 @@ return [
     */
 
     'features' => [
-        // Cadastro aberto desligado: usuários são criados com php artisan usuario:criar.
+        // Cadastro aberto desligado: o administrador cria os usuários na tela Usuários.
         // Features::registration(),
         Features::resetPasswords(),
         // Features::emailVerification(),

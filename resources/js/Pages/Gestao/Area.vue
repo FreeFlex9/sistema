@@ -14,6 +14,8 @@ import Ranking from '@/Components/Gestao/Ranking.vue';
 import Sparkline from '@/Components/Gestao/Sparkline.vue';
 import FormEstrategia from '@/Components/Gestao/FormEstrategia.vue';
 import AtualizarAgora from '@/Components/Gestao/AtualizarAgora.vue';
+import Lancamentos from '@/Components/Gestao/Lancamentos.vue';
+import NumerosDoMes from '@/Components/Gestao/NumerosDoMes.vue';
 import ListaEstrategias from '@/Components/Gestao/ListaEstrategias.vue';
 import { dataBr, dataHora, formatar } from '@/Components/Gestao/formato';
 
@@ -22,6 +24,8 @@ const props = defineProps({
     relatorio: Object,
     buscada_em: String,
     metas: Array,
+    numeros: Object,
+    lancamentos: Object,
     estrategias: Array,
     periodo: String,
     periodos: Array,
@@ -83,6 +87,9 @@ function abrirEstrategia(e = null) {
                     <AtualizarAgora />
                 </div>
 
+                <Lancamentos v-if="lancamentos" :lancamentos="lancamentos" :periodo="periodo" />
+                <NumerosDoMes v-if="numeros" :area="area.chave" :numeros="numeros" />
+
                 <template v-if="relatorio">
                     <!-- Indicadores do período -->
                     <section>
@@ -120,11 +127,11 @@ function abrirEstrategia(e = null) {
                                 </div>
                                 <div class="flex-1">
                                     <div class="h-2 bg-gray-100 rounded-full overflow-hidden" role="progressbar" :aria-valuenow="m.progresso ?? 0" aria-valuemin="0" aria-valuemax="100" :aria-label="m.rotulo">
-                                        <div class="h-full rounded-full" :class="m.atingida ? 'bg-[#0aac23]' : 'bg-[#257de0]'" :style="{ width: `${m.progresso ?? 0}%` }" />
+                                        <div class="h-full rounded-full" :class="m.atingida ? 'bg-concluido' : 'bg-grafico'" :style="{ width: `${m.progresso ?? 0}%` }" />
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-3 text-xs">
-                                    <span v-if="m.atingida === true" class="text-[#006c10] font-medium">✓ Atingida</span>
+                                    <span v-if="m.atingida === true" class="text-positivo font-medium">✓ Atingida</span>
                                     <span v-else-if="m.atingida === false" class="text-gray-600">{{ m.progresso }}% da meta</span>
                                     <span v-else class="text-gray-400">sem dado</span>
                                     <button type="button" class="text-red-600 hover:underline" @click="removerMeta(m)">Remover</button>
@@ -188,6 +195,7 @@ function abrirEstrategia(e = null) {
             :show="estrategiaAberta"
             :estrategia="estrategiaEditada"
             :area="area.chave"
+            area-fixa
             :indicadores="indicadores"
             :status-estrategia="status_estrategia"
             @close="estrategiaAberta = false"

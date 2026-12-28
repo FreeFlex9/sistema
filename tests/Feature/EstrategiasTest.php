@@ -80,6 +80,16 @@ class EstrategiasTest extends TestCase
         $this->assertModelMissing($comercial);
     }
 
+    public function test_mudar_de_area_solta_o_indicador_da_area_antiga(): void
+    {
+        $estrategia = Estrategia::factory()->create(['area' => 'marketing', 'indicador' => 'visitas_publicas']);
+
+        $this->put("/estrategias/{$estrategia->id}", [...$estrategia->only('titulo', 'status', 'progresso', 'indicador'), 'area' => 'rh'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['rh', null], [$estrategia->fresh()->area, $estrategia->fresh()->indicador]);
+    }
+
     public function test_estrategia_ativa_com_prazo_vencido_aparece_como_atrasada(): void
     {
         Estrategia::factory()->atrasada()->create();

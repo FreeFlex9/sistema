@@ -61,7 +61,7 @@ const campo = 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rou
                     <h2 class="font-semibold text-xl text-gray-800 leading-tight">Estratégias</h2>
                     <p class="text-sm text-gray-500 mt-1">Definição e acompanhamento das estratégias de cada área.</p>
                 </div>
-                <PrimaryButton type="button" @click="abrir()">Nova estratégia</PrimaryButton>
+                <PrimaryButton v-if="$page.props.areas.length" type="button" @click="abrir()">Nova estratégia</PrimaryButton>
             </div>
         </template>
 
@@ -83,7 +83,7 @@ const campo = 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rou
                 <article v-for="e in estrategias" :key="e.id" class="bg-white rounded-lg shadow">
                     <div class="p-5 flex flex-col md:flex-row md:items-start gap-4">
                         <div class="flex-1 min-w-0">
-                            <p class="text-xs text-gray-500">{{ e.area_rotulo }} · {{ e.status_rotulo }}<span v-if="e.atrasada" class="ms-1 text-[#b42324] font-medium">· ⚠ Atrasada</span></p>
+                            <p class="text-xs text-gray-500">{{ e.area_rotulo }} · {{ e.status_rotulo }}<span v-if="e.atrasada" class="ms-1 text-negativo font-medium">· ⚠ Atrasada</span></p>
                             <h3 class="text-base font-semibold text-gray-900 mt-0.5">{{ e.titulo }}</h3>
                             <p v-if="e.descricao" class="text-sm text-gray-700 mt-1 whitespace-pre-line">{{ e.descricao }}</p>
                             <p class="text-xs text-gray-500 mt-2">
@@ -95,7 +95,7 @@ const campo = 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rou
                         <div class="md:w-56">
                             <div class="flex justify-between text-xs text-gray-600"><span>Progresso</span><span class="tabular-nums">{{ e.progresso }}%</span></div>
                             <div class="mt-1 h-2 bg-gray-100 rounded-full overflow-hidden" role="progressbar" :aria-valuenow="e.progresso" aria-valuemin="0" aria-valuemax="100" :aria-label="`Progresso de ${e.titulo}`">
-                                <div class="h-full bg-[#257de0] rounded-full" :style="{ width: `${e.progresso}%` }" />
+                                <div class="h-full bg-grafico rounded-full" :style="{ width: `${e.progresso}%` }" />
                             </div>
                             <div class="mt-3 flex flex-wrap gap-3 text-sm">
                                 <button type="button" class="text-indigo-600 hover:underline" @click="alternar(e)">

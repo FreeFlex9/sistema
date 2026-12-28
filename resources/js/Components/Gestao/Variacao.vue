@@ -25,8 +25,8 @@ const texto = computed(() => {
 });
 
 const estilo = computed(() => ({
-    bom: 'text-[#006c10]',
-    ruim: 'text-[#b42324]',
+    bom: 'text-positivo',
+    ruim: 'text-negativo',
     neutro: 'text-gray-500',
 }[props.variacao?.sentido ?? 'neutro']));
 

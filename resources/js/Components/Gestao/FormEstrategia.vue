@@ -1,5 +1,5 @@
 <script setup>
-import { watch } from 'vue';
+import { computed, watch } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import DialogModal from '@/Components/DialogModal.vue';
 import InputError from '@/Components/InputError.vue';
@@ -7,17 +7,23 @@ import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import SecondaryButton from '@/Components/SecondaryButton.vue';
 
-/** Criar ou editar uma estratégia. `estrategia` nulo = nova; `area` preenche a área da nova. */
+/**
+ * Criar ou editar uma estratégia. `estrategia` nulo = nova; `area` preenche a área da nova.
+ * `areaFixa` = aberta na tela de uma área: a estratégia é sempre dela.
+ */
 const props = defineProps({
     show: Boolean,
     estrategia: { type: Object, default: null },
     area: { type: String, default: '' },
+    areaFixa: { type: Boolean, default: false },
     indicadores: { type: Array, default: () => [] },
     statusEstrategia: { type: Object, required: true },
 });
 
 const emit = defineEmits(['close']);
 const page = usePage();
+
+const areas = computed(() => page.props.areas.filter((a) => !props.areaFixa || a.chave === props.area));
 
 const form = useForm({
     area: '', titulo: '', descricao: '', responsavel: '', status: 'planejada', progresso: 0, indicador: '', inicio: '', prazo: '',
@@ -30,7 +36,7 @@ watch(() => props.show, (aberto) => {
     const e = props.estrategia;
     form.clearErrors();
     form.defaults({
-        area: e?.area ?? props.area ?? '',
+        area: e?.area ?? (props.area || (areas.value.length === 1 ? areas.value[0].chave : '')),
         titulo: e?.titulo ?? '',
         descricao: e?.descricao ?? '',
         responsavel: e?.responsavel ?? '',
@@ -70,9 +76,9 @@ const campo = 'mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:r
                 </div>
                 <div>
                     <InputLabel for="area" value="Área" />
-                    <select id="area" v-model="form.area" :class="campo" required>
+                    <select id="area" v-model="form.area" :class="campo" :disabled="areaFixa" required>
                         <option value="" disabled>Escolha</option>
-                        <option v-for="a in page.props.areas" :key="a.chave" :value="a.chave">{{ a.rotulo }}</option>
+                        <option v-for="a in areas" :key="a.chave" :value="a.chave">{{ a.rotulo }}</option>
                     </select>
                     <InputError :message="form.errors.area" class="mt-1" />
                 </div>
