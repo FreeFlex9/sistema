@@ -7,6 +7,7 @@ use App\Http\Controllers\EstrategiaController;
 use App\Http\Controllers\MetaController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\SincronizacaoController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -37,6 +38,13 @@ Route::middleware([
         Route::post('/atendimento/sincronizar', [AtendimentoController::class, 'sincronizar'])->middleware('throttle:10,1')->name('atendimento.sincronizar');
         Route::post('/atendimento/{conversa}/mensagens', [AtendimentoController::class, 'responder'])->name('atendimento.responder');
         Route::patch('/atendimento/{conversa}', [AtendimentoController::class, 'atualizar'])->name('atendimento.atualizar');
+    });
+
+    Route::middleware('can:gerenciar-usuarios')->group(function () {
+        Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+        Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+        Route::post('/usuarios/{usuario}/link-senha', [UsuarioController::class, 'linkSenha'])->name('usuarios.link-senha');
     });
 
     Route::post('/sincronizar', [SincronizacaoController::class, 'store'])->middleware('throttle:6,1')->name('sincronizar');

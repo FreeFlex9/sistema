@@ -18,7 +18,11 @@ Gestão (GEROT). Interface e nomes em português.
   dígito em `Support/Telefone`, e-mail) e não duplica (`id_externo`, `site_mensagem_id`). A resposta sai pelo canal de origem
   (`RespostaService`: Cloud API do WhatsApp, Send API da página para Messenger/Instagram, `POST /atendimento/mensagens` do
   site); Meta só até 24 h após a última mensagem da pessoa. Mensagem nova reabre a conversa resolvida.
-- Cadastro aberto desligado: usuários com `php artisan usuario:criar {email} {nome}`.
+- **Usuários e permissões por área** (`/usuarios`, só o administrador, `users.admin`/`areas`/`ativo`): ele cria, desativa e escolhe as
+  áreas de cada pessoa. A dashboard (resumo de todas as áreas) é aberta a todos; áreas, estratégias, metas e Atendimento (área
+  Suporte) exigem a área liberada: `User::podeVerArea()`, gates `ver-area`, `atender` e `gerenciar-usuarios`, `permissoes` no Inertia.
+  Sem e-mail configurado, a senha é criada por link (24 h) que o administrador copia e envia.
+- Cadastro aberto desligado: primeiro administrador com `php artisan usuario:criar {email} {nome} --admin`.
 
 <laravel-boost-guidelines>
 === foundation rules ===
