@@ -14,6 +14,8 @@ import Ranking from '@/Components/Gestao/Ranking.vue';
 import Sparkline from '@/Components/Gestao/Sparkline.vue';
 import FormEstrategia from '@/Components/Gestao/FormEstrategia.vue';
 import AtualizarAgora from '@/Components/Gestao/AtualizarAgora.vue';
+import Lancamentos from '@/Components/Gestao/Lancamentos.vue';
+import NumerosDoMes from '@/Components/Gestao/NumerosDoMes.vue';
 import ListaEstrategias from '@/Components/Gestao/ListaEstrategias.vue';
 import { dataBr, dataHora, formatar } from '@/Components/Gestao/formato';
 
@@ -22,6 +24,8 @@ const props = defineProps({
     relatorio: Object,
     buscada_em: String,
     metas: Array,
+    numeros: Object,
+    lancamentos: Object,
     estrategias: Array,
     periodo: String,
     periodos: Array,
@@ -82,6 +86,9 @@ function abrirEstrategia(e = null) {
                     <span v-else>Ainda não há dados do site para este período.</span>
                     <AtualizarAgora />
                 </div>
+
+                <Lancamentos v-if="lancamentos" :lancamentos="lancamentos" :periodo="periodo" />
+                <NumerosDoMes v-if="numeros" :area="area.chave" :numeros="numeros" />
 
                 <template v-if="relatorio">
                     <!-- Indicadores do período -->

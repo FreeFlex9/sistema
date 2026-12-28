@@ -4,7 +4,9 @@ use App\Http\Controllers\AreaController;
 use App\Http\Controllers\Atendimento\AtendimentoController;
 use App\Http\Controllers\Atendimento\WebhookMetaController;
 use App\Http\Controllers\EstrategiaController;
+use App\Http\Controllers\LancamentoController;
 use App\Http\Controllers\MetaController;
+use App\Http\Controllers\NumeroMensalController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\SincronizacaoController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +27,14 @@ Route::middleware([
 
     Route::post('/metas', [MetaController::class, 'store'])->name('metas.store');
     Route::delete('/metas/{meta}', [MetaController::class, 'destroy'])->name('metas.destroy');
+
+    Route::post('/numeros-mensais', [NumeroMensalController::class, 'store'])->name('numeros-mensais.store');
+
+    Route::middleware('can:ver-area,"financeiro"')->group(function () {
+        Route::post('/lancamentos', [LancamentoController::class, 'store'])->name('lancamentos.store');
+        Route::put('/lancamentos/{lancamento}', [LancamentoController::class, 'update'])->name('lancamentos.update');
+        Route::delete('/lancamentos/{lancamento}', [LancamentoController::class, 'destroy'])->name('lancamentos.destroy');
+    });
 
     Route::get('/estrategias', [EstrategiaController::class, 'index'])->name('estrategias.index');
     Route::post('/estrategias', [EstrategiaController::class, 'store'])->name('estrategias.store');

@@ -15,6 +15,11 @@ use Carbon\CarbonImmutable;
  */
 class PainelService
 {
+    public function __construct(
+        private readonly NumerosMensaisService $numeros,
+        private readonly LancamentosService $lancamentos,
+    ) {}
+
     /** @return array<string, mixed>|null o relatório da área no período, como o site mandou */
     public function relatorio(string $area, string $periodo): ?array
     {
@@ -35,6 +40,7 @@ class PainelService
             ] : null,
             'buscada_em' => $leitura?->buscada_em?->toIso8601String(),
             'metas' => $this->metas($area),
+            'numeros' => $this->numeros->area($area),
             'estrategias' => Estrategia::where('area', $area)->orderByRaw("CASE status WHEN 'em_andamento' THEN 0 WHEN 'planejada' THEN 1 WHEN 'pausada' THEN 2 ELSE 3 END")
                 ->orderBy('prazo')->get()->map(fn (Estrategia $e) => self::estrategiaResumo($e))->all(),
         ];
@@ -85,6 +91,7 @@ class PainelService
                 'descricao' => Areas::TODAS[$area]['descricao'],
                 'destaques' => collect($relatorio['indicadores'] ?? [])->where('destaque', true)
                     ->map(fn (array $i) => [...$i, 'variacao' => self::variacao($i)])->values()->all(),
+                'numeros' => $area === 'financeiro' ? $this->lancamentos->resumo() : $this->numeros->resumo($area),
                 'metas_total' => count($metas),
                 'metas_atingidas' => collect($metas)->where('atingida', true)->count(),
                 'estrategias_ativas' => $estrategias->count(),

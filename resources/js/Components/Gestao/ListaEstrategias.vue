@@ -5,6 +5,8 @@ defineProps({
     estrategias: { type: Array, default: () => [] },
     indicadores: { type: Array, default: () => [] },
     mostrarArea: { type: Boolean, default: false },
+    /** Áreas em que a pessoa pode editar; sem isso, todas. */
+    areasEditaveis: { type: Array, default: null },
 });
 
 defineEmits(['editar']);
@@ -40,7 +42,7 @@ const corStatus = {
                         <div class="h-full bg-[#257de0] rounded-full" :style="{ width: `${e.progresso}%` }" />
                     </div>
                     <span class="text-xs tabular-nums text-gray-600 w-9 text-right">{{ e.progresso }}%</span>
-                    <button type="button" class="text-xs text-indigo-600 hover:underline" @click="$emit('editar', e)">Editar</button>
+                    <button v-if="!areasEditaveis || areasEditaveis.includes(e.area)" type="button" class="text-xs text-indigo-600 hover:underline" @click="$emit('editar', e)">Editar</button>
                 </div>
             </li>
         </ul>
