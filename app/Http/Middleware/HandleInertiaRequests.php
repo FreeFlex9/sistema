@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Comunicacao\ComunicacaoService;
 use App\Support\Areas;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -40,6 +41,7 @@ class HandleInertiaRequests extends Middleware
                 'atendimento' => $request->user()?->can('atender') ?? false,
                 'usuarios' => $request->user()?->can('gerenciar-usuarios') ?? false,
             ],
+            'comunicacao_nao_lidas' => fn () => $request->user() ? array_sum(app(ComunicacaoService::class)->naoLidas($request->user())) : 0,
             'ziggy' => fn () => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),
