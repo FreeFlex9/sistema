@@ -22,7 +22,7 @@ const maximo = computed(() => Math.max(1, ...props.itens.map((i) => Number(i.val
                     <span class="tabular-nums text-gray-900">{{ formatar(item.valor, formato) }}</span>
                 </div>
                 <div class="mt-1 h-1.5 bg-gray-100 rounded-full overflow-hidden" aria-hidden="true">
-                    <div class="h-full bg-[#257de0] rounded-full" :style="{ width: `${(Number(item.valor) / maximo) * 100}%` }" />
+                    <div class="h-full bg-grafico rounded-full" :style="{ width: `${(Number(item.valor) / maximo) * 100}%` }" />
                 </div>
             </li>
         </ol>

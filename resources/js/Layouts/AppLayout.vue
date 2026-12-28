@@ -1,6 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue';
-import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage, usePoll } from '@inertiajs/vue3';
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import Banner from '@/Components/Banner.vue';
 import Dropdown from '@/Components/Dropdown.vue';
@@ -11,6 +11,9 @@ import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 defineProps({
     title: String,
 });
+
+// Aviso de mensagens novas da Comunicação em qualquer tela.
+usePoll(60000, { only: ['comunicacao_nao_lidas'] });
 
 const page = usePage();
 
@@ -61,6 +64,10 @@ const logout = () => {
                                 </NavLink>
                                 <NavLink v-if="$page.props.permissoes.atendimento" :href="route('atendimento.index')" :active="route().current('atendimento.*')">
                                     Atendimento
+                                </NavLink>
+                                <NavLink :href="route('comunicacao.index')" :active="route().current('comunicacao.*')">
+                                    Comunicação
+                                    <span v-if="$page.props.comunicacao_nao_lidas" class="ms-2 bg-indigo-600 text-white text-xs rounded-full px-2" :aria-label="`${$page.props.comunicacao_nao_lidas} mensagens não lidas`">{{ $page.props.comunicacao_nao_lidas }}</span>
                                 </NavLink>
                                 <NavLink v-if="$page.props.permissoes.usuarios" :href="route('usuarios.index')" :active="route().current('usuarios.*')">
                                     Usuários
@@ -213,6 +220,10 @@ const logout = () => {
                         </ResponsiveNavLink>
                         <ResponsiveNavLink v-if="$page.props.permissoes.atendimento" :href="route('atendimento.index')" :active="route().current('atendimento.*')">
                             Atendimento
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink :href="route('comunicacao.index')" :active="route().current('comunicacao.*')">
+                            Comunicação
+                            <span v-if="$page.props.comunicacao_nao_lidas" class="ms-2 bg-indigo-600 text-white text-xs rounded-full px-2" :aria-label="`${$page.props.comunicacao_nao_lidas} mensagens não lidas`">{{ $page.props.comunicacao_nao_lidas }}</span>
                         </ResponsiveNavLink>
                         <ResponsiveNavLink v-if="$page.props.permissoes.usuarios" :href="route('usuarios.index')" :active="route().current('usuarios.*')">
                             Usuários
