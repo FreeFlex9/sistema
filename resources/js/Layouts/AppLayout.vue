@@ -6,6 +6,7 @@ import Banner from '@/Components/Banner.vue';
 import Dropdown from '@/Components/Dropdown.vue';
 import DropdownLink from '@/Components/DropdownLink.vue';
 import NavLink from '@/Components/NavLink.vue';
+import FaixaVerComo from '@/Components/FaixaVerComo.vue';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 
 defineProps({
@@ -38,6 +39,8 @@ const logout = () => {
 <template>
     <div>
         <Head :title="title" />
+
+        <FaixaVerComo />
 
         <Banner />
 
@@ -136,7 +139,10 @@ const logout = () => {
 
                             <!-- Settings Dropdown -->
                             <div class="ms-3 relative">
-                                <Dropdown align="right" width="48">
+                                <!-- No "Ver como" não há Perfil nem Sair: seriam os da conta do administrador. -->
+                                <span v-if="$page.props.ver_como" class="px-3 py-2 text-sm font-medium text-gray-500">{{ $page.props.auth.user.name }}</span>
+
+                                <Dropdown v-else align="right" width="48">
                                     <template #trigger>
                                         <button v-if="$page.props.jetstream.managesProfilePhotos" class="flex text-sm border-2 border-transparent rounded-full focus:outline-none focus:border-gray-300 transition">
                                             <img class="size-8 rounded-full object-cover" :src="$page.props.auth.user.profile_photo_url" :alt="$page.props.auth.user.name">
@@ -247,7 +253,7 @@ const logout = () => {
                             </div>
                         </div>
 
-                        <div class="mt-3 space-y-1">
+                        <div v-if="!$page.props.ver_como" class="mt-3 space-y-1">
                             <ResponsiveNavLink :href="route('profile.show')" :active="route().current('profile.show')">
                                 Perfil
                             </ResponsiveNavLink>

@@ -12,6 +12,8 @@ use App\Http\Controllers\PainelController;
 use App\Http\Controllers\SincronizacaoController;
 use App\Http\Controllers\TemaController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\VerComoController;
+use App\Http\Middleware\AplicarVerComo;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -24,6 +26,7 @@ Route::middleware([
     'auth:sanctum',
     config('jetstream.auth_session'),
     'verified',
+    AplicarVerComo::class,
 ])->group(function () {
     Route::get('/dashboard', PainelController::class)->name('dashboard');
     Route::get('/areas/{area}', [AreaController::class, 'show'])->name('areas.show');
@@ -64,7 +67,10 @@ Route::middleware([
         Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
         Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
         Route::post('/usuarios/{usuario}/link-senha', [UsuarioController::class, 'linkSenha'])->name('usuarios.link-senha');
+        Route::post('/usuarios/{usuario}/ver-como', [VerComoController::class, 'store'])->name('usuarios.ver-como');
     });
 
     Route::post('/sincronizar', [SincronizacaoController::class, 'store'])->middleware('throttle:6,1')->name('sincronizar');
+
+    Route::delete('/ver-como', [VerComoController::class, 'destroy'])->withoutMiddleware(AplicarVerComo::class)->name('ver-como.encerrar');
 });

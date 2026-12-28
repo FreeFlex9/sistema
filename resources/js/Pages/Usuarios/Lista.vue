@@ -70,6 +70,10 @@ function gerarLink(u) {
     router.post(route('usuarios.link-senha', u.id), {}, { preserveScroll: true, onSuccess: () => mostrarLink(u.nome) });
 }
 
+function verComo(u) {
+    router.post(route('usuarios.ver-como', u.id));
+}
+
 async function copiar() {
     await navigator.clipboard.writeText(link.value.url);
     copiado.value = true;
@@ -107,6 +111,7 @@ const rotulo = (chave) => props.todas_areas.find((a) => a.chave === chave)?.rotu
                             </template>
                         </div>
                         <div class="flex flex-wrap gap-3 text-sm">
+                            <button v-if="u.ativo && !u.admin" type="button" class="text-indigo-600 hover:underline" @click="verComo(u)">Ver como</button>
                             <button type="button" class="text-indigo-600 hover:underline" @click="abrir(u)">Editar</button>
                             <button v-if="u.ativo" type="button" class="text-indigo-600 hover:underline" @click="gerarLink(u)">Link de senha</button>
                             <button v-if="!u.admin" type="button" :class="u.ativo ? 'text-red-600' : 'text-indigo-600'" class="hover:underline" @click="alternarAtivo(u)">

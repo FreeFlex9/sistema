@@ -9,6 +9,7 @@ use App\Services\Comunicacao\ComunicacaoService;
 use App\Services\Comunicacao\ResultadosService;
 use App\Support\Areas;
 use App\Support\Periodos;
+use App\Support\VerComo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -33,19 +34,22 @@ class ComunicacaoController extends Controller
         ]);
 
         $user = $request->user();
+        // No "Ver como", as conversas diretas da pessoa continuam privadas e nada é marcado como lido.
+        $verComo = VerComo::ativo($request);
+        $visiveis = fn () => ConversaInterna::visivelPara($user)->when($verComo, fn ($q) => $q->where('tipo', '!=', ConversaInterna::DIRETA));
         $geral = $this->comunicacao->geral();
         $aberta = isset($filtros['conversa'])
-            ? ConversaInterna::visivelPara($user)->findOrFail($filtros['conversa'])
+            ? $visiveis()->findOrFail($filtros['conversa'])
             : $geral;
 
         // Sem conversa escolhida, o mural vem na resposta mas pode não estar à vista (celular): só conta como lido ao ser aberto.
-        if (isset($filtros['conversa'])) {
+        if (isset($filtros['conversa']) && ! $verComo) {
             $this->comunicacao->marcarLida($aberta, $user);
         }
 
         $area = $filtros['area'] ?? null;
         $resolvidos = (bool) ($filtros['resolvidos'] ?? false);
-        $naoLidas = $this->comunicacao->naoLidas($user);
+        $naoLidas = $this->comunicacao->naoLidas($user, semDiretas: $verComo);
         $relacoes = ['ultimaMensagem.autor:id,name', 'participantes.user:id,name', 'criador:id,name'];
 
         $pedidos = ConversaInterna::with($relacoes)->where('tipo', ConversaInterna::AREA)
@@ -53,7 +57,7 @@ class ComunicacaoController extends Controller
             ->when($resolvidos, fn ($q) => $q->whereNotNull('resolvida_em'), fn ($q) => $q->whereNull('resolvida_em'))
             ->orderByDesc('ultima_mensagem_em')->limit(100)->get();
 
-        $diretas = ConversaInterna::with($relacoes)->where('tipo', ConversaInterna::DIRETA)->visivelPara($user)
+        $diretas = $visiveis()->with($relacoes)->where('tipo', ConversaInterna::DIRETA)
             ->where(fn ($q) => $q->whereHas('mensagens')->orWhere('id', $aberta->id))
             ->orderByDesc('ultima_mensagem_em')->limit(100)->get();
 

@@ -12,6 +12,7 @@ use App\Services\Atendimento\SuporteSiteService;
 use App\Services\Site\ClienteApiSite;
 use App\Services\Site\SiteIndisponivelException;
 use App\Support\Canais;
+use App\Support\VerComo;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,7 +55,7 @@ class AtendimentoController extends Controller
 
         $aberta = isset($filtros['conversa']) ? Conversa::with(['contato.conversas', 'responsavel:id,name'])->find($filtros['conversa']) : null;
 
-        if ($aberta && $aberta->nao_lidas > 0) {
+        if ($aberta && $aberta->nao_lidas > 0 && ! VerComo::ativo($request)) {
             $this->marcarLida($aberta);
         }
 
