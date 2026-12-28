@@ -4,10 +4,13 @@ use App\Http\Controllers\AreaController;
 use App\Http\Controllers\Atendimento\AtendimentoController;
 use App\Http\Controllers\Atendimento\WebhookMetaController;
 use App\Http\Controllers\EstrategiaController;
+use App\Http\Controllers\LancamentoController;
 use App\Http\Controllers\MetaController;
+use App\Http\Controllers\NumeroMensalController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\SincronizacaoController;
 use App\Http\Controllers\TemaController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -27,6 +30,14 @@ Route::middleware([
     Route::post('/metas', [MetaController::class, 'store'])->name('metas.store');
     Route::delete('/metas/{meta}', [MetaController::class, 'destroy'])->name('metas.destroy');
 
+    Route::post('/numeros-mensais', [NumeroMensalController::class, 'store'])->name('numeros-mensais.store');
+
+    Route::middleware('can:ver-area,"financeiro"')->group(function () {
+        Route::post('/lancamentos', [LancamentoController::class, 'store'])->name('lancamentos.store');
+        Route::put('/lancamentos/{lancamento}', [LancamentoController::class, 'update'])->name('lancamentos.update');
+        Route::delete('/lancamentos/{lancamento}', [LancamentoController::class, 'destroy'])->name('lancamentos.destroy');
+    });
+
     Route::get('/estrategias', [EstrategiaController::class, 'index'])->name('estrategias.index');
     Route::post('/estrategias', [EstrategiaController::class, 'store'])->name('estrategias.store');
     Route::put('/estrategias/{estrategia}', [EstrategiaController::class, 'update'])->name('estrategias.update');
@@ -38,6 +49,13 @@ Route::middleware([
         Route::post('/atendimento/sincronizar', [AtendimentoController::class, 'sincronizar'])->middleware('throttle:10,1')->name('atendimento.sincronizar');
         Route::post('/atendimento/{conversa}/mensagens', [AtendimentoController::class, 'responder'])->name('atendimento.responder');
         Route::patch('/atendimento/{conversa}', [AtendimentoController::class, 'atualizar'])->name('atendimento.atualizar');
+    });
+
+    Route::middleware('can:gerenciar-usuarios')->group(function () {
+        Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+        Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+        Route::post('/usuarios/{usuario}/link-senha', [UsuarioController::class, 'linkSenha'])->name('usuarios.link-senha');
     });
 
     Route::put('/perfil/tema', [TemaController::class, 'update'])->name('perfil.tema');

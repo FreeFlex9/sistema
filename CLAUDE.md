@@ -10,6 +10,11 @@ Gestão (GEROT). Interface e nomes em português.
 - Os indicadores (rótulo, formato, se maior é melhor, destaque) vêm prontos do site: indicador novo se cria no site, não aqui.
 - Gestão (`PainelService::geral`) junta os destaques das 7 áreas, as metas (mensais, comparadas com "Este mês") e as estratégias
   com acompanhamento (`estrategias`, `estrategia_atualizacoes`).
+- Resumão (dashboard, aberto a todos os usuários): uma linha por destaque real do site mais o que o site não tem. Lucro, ganhos
+  e gastos somam os lançamentos feitos na página do Financeiro (`LancamentosService`, tabela `lancamentos`); seguidores do
+  Instagram e do TikTok são digitados uma vez por mês na página de Marketing (`NumerosMensaisService::CAMPOS`, tabela
+  `numeros_mensais`). Sem número, a linha diz "ainda não informado": nunca estimar. Os pagamentos que vêm do site são da
+  empresa ao prestador, não ganho da FreeFlex.
 - **Atendimento** (omnichannel, `/atendimento`, `Services/Atendimento`, `config/atendimento.php`): caixa única com WhatsApp,
   Instagram Direct e Messenger (webhook do app da Meta em `/webhooks/meta`, conferido por `X-Hub-Signature-256` com
   `META_APP_SECRET`; fora do CSRF) e o Suporte do site e do app (`SuporteSiteService`, busca a cada minuto em
@@ -22,7 +27,11 @@ Gestão (GEROT). Interface e nomes em português.
   `tailwind.cores.js`, que troca as classes normais do Tailwind (`bg-white`, `text-gray-600`, `bg-amber-100`...) por variáveis.
   Tela nova já sai certa nos dois temas sem `dark:`; não use cor fixa (`text-[#...]`, `fill="#..."`), e sim `text-negativo`,
   `text-positivo`, `text-apoio`, `bg-grafico` etc.
-- Cadastro aberto desligado: usuários com `php artisan usuario:criar {email} {nome}`.
+- **Usuários e permissões por área** (`/usuarios`, só o administrador, `users.admin`/`areas`/`ativo`): ele cria, desativa e escolhe as
+  áreas de cada pessoa. A dashboard (resumo de todas as áreas) é aberta a todos; áreas, estratégias, metas e Atendimento (área
+  Suporte) exigem a área liberada: `User::podeVerArea()`, gates `ver-area`, `atender` e `gerenciar-usuarios`, `permissoes` no Inertia.
+  Sem e-mail configurado, a senha é criada por link (24 h) que o administrador copia e envia.
+- Cadastro aberto desligado: primeiro administrador com `php artisan usuario:criar {email} {nome} --admin`.
 
 <laravel-boost-guidelines>
 === foundation rules ===

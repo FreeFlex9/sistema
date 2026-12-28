@@ -22,7 +22,7 @@ Artisan::command('site:sincronizar', function (SincronizacaoService $servico) {
     return 1;
 })->purpose('Busca na API de gestão do site os indicadores de todas as áreas');
 
-Artisan::command('usuario:criar {email} {nome}', function (string $email, string $nome) {
+Artisan::command('usuario:criar {email} {nome} {--admin : Acesso total e à tela Usuários}', function (string $email, string $nome) {
     $senha = (string) $this->secret('Senha (mínimo 8 caracteres)');
 
     $validacao = Validator::make(['email' => $email, 'senha' => $senha], [
@@ -36,11 +36,11 @@ Artisan::command('usuario:criar {email} {nome}', function (string $email, string
         return 1;
     }
 
-    (new User)->forceFill(['name' => $nome, 'email' => $email, 'password' => Hash::make($senha), 'email_verified_at' => now()])->save();
+    (new User)->forceFill(['name' => $nome, 'email' => $email, 'password' => Hash::make($senha), 'email_verified_at' => now(), 'admin' => (bool) $this->option('admin')])->save();
     $this->info("Usuário {$email} criado.");
 
     return 0;
-})->purpose('Cria um usuário de acesso ao sistema de gestão (o cadastro aberto fica desligado)');
+})->purpose('Cria um usuário de acesso ao sistema de gestão (sem --admin, as áreas são liberadas na tela Usuários)');
 
 // Exige o cron do Laravel: * * * * * php artisan schedule:run
 Schedule::call(fn (SincronizacaoService $servico) => $servico->sincronizar('agendada'))
