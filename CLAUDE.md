@@ -18,6 +18,11 @@ Gestão (GEROT). Interface e nomes em português.
   dígito em `Support/Telefone`, e-mail) e não duplica (`id_externo`, `site_mensagem_id`). A resposta sai pelo canal de origem
   (`RespostaService`: Cloud API do WhatsApp, Send API da página para Messenger/Instagram, `POST /atendimento/mensagens` do
   site); Meta só até 24 h após a última mensagem da pessoa. Mensagem nova reabre a conversa resolvida.
+- **Comunicação** (equipe, `/comunicacao`, `Services/Comunicacao`, tabelas `comunicacao_*`): não é o Atendimento, que fala com
+  clientes. Mural geral (avisa todos), pedidos a uma área (todos leem; são avisadas a área de destino, a de origem e quem já
+  escreveu) e conversas diretas (só as duas pessoas leem, nem o administrador). Mensagens levam resultados das áreas com o valor
+  da hora do envio, lido no servidor: destaques de todas as áreas e os demais indicadores só das áreas da pessoa
+  (`ResultadosService`). `comunicacao:resumo-semanal` publica os destaques no mural às segundas, 8h.
 - Cadastro aberto desligado: usuários com `php artisan usuario:criar {email} {nome}`.
 
 <laravel-boost-guidelines>

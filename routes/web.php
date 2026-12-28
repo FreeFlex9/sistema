@@ -3,6 +3,7 @@
 use App\Http\Controllers\AreaController;
 use App\Http\Controllers\Atendimento\AtendimentoController;
 use App\Http\Controllers\Atendimento\WebhookMetaController;
+use App\Http\Controllers\ComunicacaoController;
 use App\Http\Controllers\EstrategiaController;
 use App\Http\Controllers\MetaController;
 use App\Http\Controllers\PainelController;
@@ -38,6 +39,11 @@ Route::middleware([
         Route::post('/atendimento/{conversa}/mensagens', [AtendimentoController::class, 'responder'])->name('atendimento.responder');
         Route::patch('/atendimento/{conversa}', [AtendimentoController::class, 'atualizar'])->name('atendimento.atualizar');
     });
+
+    Route::get('/comunicacao', [ComunicacaoController::class, 'index'])->name('comunicacao.index');
+    Route::post('/comunicacao', [ComunicacaoController::class, 'store'])->middleware('throttle:30,1')->name('comunicacao.store');
+    Route::post('/comunicacao/{conversa}/mensagens', [ComunicacaoController::class, 'responder'])->middleware('throttle:60,1')->name('comunicacao.responder');
+    Route::patch('/comunicacao/{conversa}', [ComunicacaoController::class, 'atualizar'])->name('comunicacao.atualizar');
 
     Route::post('/sincronizar', [SincronizacaoController::class, 'store'])->middleware('throttle:6,1')->name('sincronizar');
 });

@@ -2,6 +2,8 @@
 
 use App\Models\User;
 use App\Services\Atendimento\SuporteSiteService;
+use App\Services\Comunicacao\ComunicacaoService;
+use App\Services\Comunicacao\ResultadosService;
 use App\Services\Site\SincronizacaoService;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -51,3 +53,18 @@ Artisan::command('atendimento:sincronizar-site', function (SuporteSiteService $s
 })->purpose('Traz para a caixa de atendimento as conversas de Suporte do site e do app');
 
 Schedule::command('atendimento:sincronizar-site')->everyMinute()->withoutOverlapping()->when(fn () => config('freeflex.url') && config('freeflex.token'));
+
+Artisan::command('comunicacao:resumo-semanal', function (ComunicacaoService $comunicacao, ResultadosService $resultados) {
+    $destaques = array_values(array_filter($resultados->disponiveis('7d'), fn (array $r) => $r['destaque']));
+
+    if ($destaques === []) {
+        $this->warn('Sem dados do site para o resumo da semana.');
+
+        return;
+    }
+
+    $comunicacao->enviar($comunicacao->geral(), null, 'Resultados da semana de cada área, comparados com os 7 dias anteriores.', $destaques);
+    $this->info('Resumo da semana publicado.');
+})->purpose('Publica no mural da Comunicação os destaques da semana de todas as áreas');
+
+Schedule::command('comunicacao:resumo-semanal')->weeklyOn(1, '8:00')->timezone(config('freeflex.fuso'))->withoutOverlapping();
