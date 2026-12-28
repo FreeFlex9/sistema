@@ -23,11 +23,11 @@ function editarEstrategia(e) {
 </script>
 
 <template>
-    <AppLayout title="Gestão (GEROT)">
+    <AppLayout title="Dashboard">
         <template #header>
             <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
                 <div>
-                    <h2 class="font-semibold text-xl text-gray-800 leading-tight">Gestão (GEROT)</h2>
+                    <h2 class="font-semibold text-xl text-gray-800 leading-tight">Dashboard</h2>
                     <p class="text-sm text-gray-500 mt-1">Resultado de cada área com os dados do site, metas do mês e estratégias.</p>
                 </div>
                 <SeletorPeriodo :periodo="periodo" :periodos="periodos" />
