@@ -1,6 +1,6 @@
 <script setup>
-import { ref } from 'vue';
-import { Head, Link, router } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import ApplicationMark from '@/Components/ApplicationMark.vue';
 import Banner from '@/Components/Banner.vue';
 import Dropdown from '@/Components/Dropdown.vue';
@@ -11,6 +11,11 @@ import ResponsiveNavLink from '@/Components/ResponsiveNavLink.vue';
 defineProps({
     title: String,
 });
+
+const page = usePage();
+
+// A dashboard manda `areas` com todas as áreas do resumo; o menu mostra só as que a pessoa pode abrir.
+const areasPermitidas = computed(() => page.props.areas.filter((area) => page.props.permissoes.areas.includes(area.chave)));
 
 const showingNavigationDropdown = ref(false);
 
@@ -54,8 +59,11 @@ const logout = () => {
                                 <NavLink :href="route('estrategias.index')" :active="route().current('estrategias.*')">
                                     Estratégias
                                 </NavLink>
-                                <NavLink :href="route('atendimento.index')" :active="route().current('atendimento.*')">
+                                <NavLink v-if="$page.props.permissoes.atendimento" :href="route('atendimento.index')" :active="route().current('atendimento.*')">
                                     Atendimento
+                                </NavLink>
+                                <NavLink v-if="$page.props.permissoes.usuarios" :href="route('usuarios.index')" :active="route().current('usuarios.*')">
+                                    Usuários
                                 </NavLink>
                             </div>
                         </div>
@@ -203,8 +211,11 @@ const logout = () => {
                         <ResponsiveNavLink :href="route('estrategias.index')" :active="route().current('estrategias.*')">
                             Estratégias
                         </ResponsiveNavLink>
-                        <ResponsiveNavLink :href="route('atendimento.index')" :active="route().current('atendimento.*')">
+                        <ResponsiveNavLink v-if="$page.props.permissoes.atendimento" :href="route('atendimento.index')" :active="route().current('atendimento.*')">
                             Atendimento
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink v-if="$page.props.permissoes.usuarios" :href="route('usuarios.index')" :active="route().current('usuarios.*')">
+                            Usuários
                         </ResponsiveNavLink>
                     </div>
 
@@ -289,7 +300,7 @@ const logout = () => {
             <div class="bg-white border-b border-gray-200">
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-1 overflow-x-auto">
                     <Link
-                        v-for="area in $page.props.areas"
+                        v-for="area in areasPermitidas"
                         :key="area.chave"
                         :href="area.chave === 'gestao' ? route('dashboard') : route('areas.show', area.chave)"
                         class="whitespace-nowrap px-3 py-2 text-sm border-b-2 transition"
