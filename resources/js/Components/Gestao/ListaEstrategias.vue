@@ -30,14 +30,14 @@ const corStatus = {
                     <p class="text-xs text-gray-500 mt-0.5">
                         <span v-if="e.responsavel">{{ e.responsavel }} · </span>
                         <span v-if="e.prazo">Prazo {{ dataBr(e.prazo) }}</span>
-                        <span v-if="e.atrasada" class="ms-1 text-[#b42324] font-medium">⚠ Atrasada</span>
+                        <span v-if="e.atrasada" class="ms-1 text-negativo font-medium">⚠ Atrasada</span>
                         <span v-if="e.indicador"> · Indicador: {{ indicadores.find((i) => i.chave === e.indicador)?.rotulo ?? e.indicador }}</span>
                     </p>
                 </div>
                 <div class="flex items-center gap-3">
                     <span class="text-xs px-2 py-0.5 rounded-full" :class="corStatus[e.status]">{{ e.status_rotulo }}</span>
                     <div class="w-24 h-1.5 bg-gray-100 rounded-full overflow-hidden" role="progressbar" :aria-valuenow="e.progresso" aria-valuemin="0" aria-valuemax="100" :aria-label="`Progresso de ${e.titulo}`">
-                        <div class="h-full bg-[#257de0] rounded-full" :style="{ width: `${e.progresso}%` }" />
+                        <div class="h-full bg-grafico rounded-full" :style="{ width: `${e.progresso}%` }" />
                     </div>
                     <span class="text-xs tabular-nums text-gray-600 w-9 text-right">{{ e.progresso }}%</span>
                     <button type="button" class="text-xs text-indigo-600 hover:underline" @click="$emit('editar', e)">Editar</button>

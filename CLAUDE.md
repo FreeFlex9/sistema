@@ -18,6 +18,10 @@ Gestão (GEROT). Interface e nomes em português.
   dígito em `Support/Telefone`, e-mail) e não duplica (`id_externo`, `site_mensagem_id`). A resposta sai pelo canal de origem
   (`RespostaService`: Cloud API do WhatsApp, Send API da página para Messenger/Instagram, `POST /atendimento/mensagens` do
   site); Meta só até 24 h após a última mensagem da pessoa. Mensagem nova reabre a conversa resolvida.
+- **Modo escuro** (Perfil › Aparência, `users.tema` = `claro`/`escuro`, classe `dark` no `<html>`): as cores dos dois temas ficam em
+  `tailwind.cores.js`, que troca as classes normais do Tailwind (`bg-white`, `text-gray-600`, `bg-amber-100`...) por variáveis.
+  Tela nova já sai certa nos dois temas sem `dark:`; não use cor fixa (`text-[#...]`, `fill="#..."`), e sim `text-negativo`,
+  `text-positivo`, `text-apoio`, `bg-grafico` etc.
 - Cadastro aberto desligado: usuários com `php artisan usuario:criar {email} {nome}`.
 
 <laravel-boost-guidelines>

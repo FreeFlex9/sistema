@@ -7,6 +7,7 @@ use App\Http\Controllers\EstrategiaController;
 use App\Http\Controllers\MetaController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\SincronizacaoController;
+use App\Http\Controllers\TemaController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -38,6 +39,8 @@ Route::middleware([
         Route::post('/atendimento/{conversa}/mensagens', [AtendimentoController::class, 'responder'])->name('atendimento.responder');
         Route::patch('/atendimento/{conversa}', [AtendimentoController::class, 'atualizar'])->name('atendimento.atualizar');
     });
+
+    Route::put('/perfil/tema', [TemaController::class, 'update'])->name('perfil.tema');
 
     Route::post('/sincronizar', [SincronizacaoController::class, 'store'])->middleware('throttle:6,1')->name('sincronizar');
 });

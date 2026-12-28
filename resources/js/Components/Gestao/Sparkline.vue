@@ -39,6 +39,6 @@ const descricao = computed(() => {
 <template>
     <svg v-if="pontos.length > 1" :viewBox="`0 0 ${w} ${h}`" class="w-28 h-7" role="img" :aria-label="`${descricao}, hoje ${formatar(pontos[pontos.length - 1].valor, formato)}`">
         <title>{{ descricao }}</title>
-        <polyline :points="linha" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+        <polyline :points="linha" fill="none" class="stroke-grafico" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
     </svg>
 </template>

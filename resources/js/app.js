@@ -2,9 +2,14 @@
 import '../css/app.css';
 
 import { createApp, h } from 'vue';
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { ZiggyVue } from '../../vendor/tightenco/ziggy';
+
+// O servidor já entrega a página no tema da pessoa; aqui, só o que muda sem recarregar (trocar o tema, entrar e sair).
+router.on('success', (evento) => {
+    document.documentElement.classList.toggle('dark', evento.detail.page.props.auth?.user?.tema === 'escuro');
+});
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
