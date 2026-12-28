@@ -188,7 +188,8 @@ const quemLe = computed(() => ({
 
                         <div class="px-3 pt-4 pb-2 border-t border-gray-200 space-y-2">
                             <h3 class="text-xs font-semibold text-gray-500 uppercase">Mensagens diretas</h3>
-                            <select v-if="pessoas.length" :class="campo" class="w-full" aria-label="Falar com uma pessoa" @change="falarCom">
+                            <p v-if="$page.props.ver_como" class="text-sm text-gray-500">As mensagens diretas de {{ $page.props.ver_como.nome }} são privadas e não aparecem no "Ver como".</p>
+                            <select v-else-if="pessoas.length" :class="campo" class="w-full" aria-label="Falar com uma pessoa" @change="falarCom">
                                 <option value="">Falar com uma pessoa…</option>
                                 <option v-for="p in pessoas" :key="p.id" :value="p.id">{{ p.nome }}</option>
                             </select>

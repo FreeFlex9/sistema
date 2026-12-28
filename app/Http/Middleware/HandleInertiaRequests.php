@@ -4,7 +4,9 @@ namespace App\Http\Middleware;
 
 use App\Services\Comunicacao\ComunicacaoService;
 use App\Support\Areas;
+use App\Support\VerComo;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
 
@@ -41,7 +43,9 @@ class HandleInertiaRequests extends Middleware
                 'atendimento' => $request->user()?->can('atender') ?? false,
                 'usuarios' => $request->user()?->can('gerenciar-usuarios') ?? false,
             ],
-            'comunicacao_nao_lidas' => fn () => $request->user() ? array_sum(app(ComunicacaoService::class)->naoLidas($request->user())) : 0,
+            // Vai em toda resposta, até nas parciais: outra aba aberta também precisa mostrar a faixa.
+            'ver_como' => Inertia::always(fn () => VerComo::ativo($request) ? ['nome' => $request->user()->name] : null),
+            'comunicacao_nao_lidas' => fn () => $request->user() ? array_sum(app(ComunicacaoService::class)->naoLidas($request->user(), semDiretas: VerComo::ativo($request))) : 0,
             'ziggy' => fn () => [
                 ...(new Ziggy)->toArray(),
                 'location' => $request->url(),

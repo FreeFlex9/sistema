@@ -97,7 +97,7 @@ class ComunicacaoService
     }
 
     /** @return array<int, int> mensagens não lidas por conversa, só das que avisam a pessoa */
-    public function naoLidas(User $user): array
+    public function naoLidas(User $user, bool $semDiretas = false): array
     {
         $areas = $this->areasDe($user);
 
@@ -106,6 +106,7 @@ class ComunicacaoService
             ->leftJoin('comunicacao_participantes as p', fn ($j) => $j->on('p.conversa_id', '=', 'c.id')->where('p.user_id', $user->id))
             ->where(fn ($q) => $q->whereNull('comunicacao_mensagens.user_id')->orWhere('comunicacao_mensagens.user_id', '!=', $user->id))
             ->whereRaw('comunicacao_mensagens.id > coalesce(p.ultima_lida_id, 0)')
+            ->when($semDiretas, fn ($q) => $q->where('c.tipo', '!=', ConversaInterna::DIRETA))
             // Quem entrou agora na equipe não começa com o histórico todo como novidade.
             ->when($user->created_at, fn ($q, $desde) => $q->where('comunicacao_mensagens.created_at', '>=', $desde))
             ->where(fn ($q) => $q
