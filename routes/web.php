@@ -5,7 +5,9 @@ use App\Http\Controllers\Atendimento\AtendimentoController;
 use App\Http\Controllers\Atendimento\WebhookMetaController;
 use App\Http\Controllers\ComunicacaoController;
 use App\Http\Controllers\EstrategiaController;
+use App\Http\Controllers\LancamentoController;
 use App\Http\Controllers\MetaController;
+use App\Http\Controllers\NumeroMensalController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\SincronizacaoController;
 use App\Http\Controllers\TemaController;
@@ -29,6 +31,14 @@ Route::middleware([
     Route::post('/metas', [MetaController::class, 'store'])->name('metas.store');
     Route::delete('/metas/{meta}', [MetaController::class, 'destroy'])->name('metas.destroy');
 
+    Route::post('/numeros-mensais', [NumeroMensalController::class, 'store'])->name('numeros-mensais.store');
+
+    Route::middleware('can:ver-area,"financeiro"')->group(function () {
+        Route::post('/lancamentos', [LancamentoController::class, 'store'])->name('lancamentos.store');
+        Route::put('/lancamentos/{lancamento}', [LancamentoController::class, 'update'])->name('lancamentos.update');
+        Route::delete('/lancamentos/{lancamento}', [LancamentoController::class, 'destroy'])->name('lancamentos.destroy');
+    });
+
     Route::get('/estrategias', [EstrategiaController::class, 'index'])->name('estrategias.index');
     Route::post('/estrategias', [EstrategiaController::class, 'store'])->name('estrategias.store');
     Route::put('/estrategias/{estrategia}', [EstrategiaController::class, 'update'])->name('estrategias.update');
@@ -46,6 +56,7 @@ Route::middleware([
     Route::post('/comunicacao', [ComunicacaoController::class, 'store'])->middleware('throttle:30,1')->name('comunicacao.store');
     Route::post('/comunicacao/{conversa}/mensagens', [ComunicacaoController::class, 'responder'])->middleware('throttle:60,1')->name('comunicacao.responder');
     Route::patch('/comunicacao/{conversa}', [ComunicacaoController::class, 'atualizar'])->name('comunicacao.atualizar');
+
     Route::put('/perfil/tema', [TemaController::class, 'update'])->name('perfil.tema');
 
     Route::middleware('can:gerenciar-usuarios')->group(function () {
