@@ -61,7 +61,7 @@ const campo = 'border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rou
                     <h2 class="font-semibold text-xl text-gray-800 leading-tight">Estratégias</h2>
                     <p class="text-sm text-gray-500 mt-1">Definição e acompanhamento das estratégias de cada área.</p>
                 </div>
-                <PrimaryButton type="button" @click="abrir()">Nova estratégia</PrimaryButton>
+                <PrimaryButton v-if="$page.props.areas.length" type="button" @click="abrir()">Nova estratégia</PrimaryButton>
             </div>
         </template>
 

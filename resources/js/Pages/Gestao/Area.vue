@@ -188,6 +188,7 @@ function abrirEstrategia(e = null) {
             :show="estrategiaAberta"
             :estrategia="estrategiaEditada"
             :area="area.chave"
+            area-fixa
             :indicadores="indicadores"
             :status-estrategia="status_estrategia"
             @close="estrategiaAberta = false"

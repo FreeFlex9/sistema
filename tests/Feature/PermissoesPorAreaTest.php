@@ -53,6 +53,7 @@ class PermissoesPorAreaTest extends TestCase
         $dados = ['titulo' => 'Nova', 'status' => 'planejada', 'progresso' => 0];
 
         $this->get('/estrategias')->assertInertia(fn (Assert $page) => $page
+            ->has('areas', 1)->where('areas.0.chave', 'marketing')
             ->has('estrategias', 1)->where('estrategias.0.id', $minha->id)->etc());
         $this->post('/estrategias', [...$dados, 'area' => 'financeiro'])->assertSessionHasErrors('area');
         $this->put("/estrategias/{$minha->id}", [...$dados, 'area' => 'financeiro'])->assertSessionHasErrors('area');

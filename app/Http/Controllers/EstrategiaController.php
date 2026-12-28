@@ -56,7 +56,14 @@ class EstrategiaController extends Controller
     {
         Gate::authorize('ver-area', $estrategia->area);
 
-        $estrategia->update($this->validar($request));
+        $dados = $this->validar($request);
+
+        // O indicador é da área: ao mudar de área, o indicador antigo não vale mais.
+        if ($dados['area'] !== $estrategia->area && ($dados['indicador'] ?? null) === $estrategia->indicador) {
+            $dados['indicador'] = null;
+        }
+
+        $estrategia->update($dados);
 
         return back()->with('flash.banner', 'Estratégia atualizada.');
     }
