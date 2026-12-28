@@ -127,7 +127,7 @@ function escolherMes(evento) {
                         <p class="text-xs text-gray-500">{{ l.tipo === 'ganho' ? 'Ganho' : 'Gasto' }} · {{ dataBr(l.data) }}<span v-if="l.autor"> · {{ l.autor }}</span></p>
                     </div>
                     <div class="flex items-center gap-4 text-xs">
-                        <span class="text-sm font-semibold tabular-nums" :class="l.tipo === 'ganho' ? 'text-[#006c10]' : 'text-[#b42324]'">{{ l.tipo === 'ganho' ? '+' : '−' }} {{ formatar(l.valor, 'moeda') }}</span>
+                        <span class="text-sm font-semibold tabular-nums" :class="l.tipo === 'ganho' ? 'text-positivo' : 'text-negativo'">{{ l.tipo === 'ganho' ? '+' : '−' }} {{ formatar(l.valor, 'moeda') }}</span>
                         <button type="button" class="text-indigo-600 hover:underline" @click="editar(l)">Editar</button>
                         <button type="button" class="text-red-600 hover:underline" @click="aRemover = l">Remover</button>
                     </div>

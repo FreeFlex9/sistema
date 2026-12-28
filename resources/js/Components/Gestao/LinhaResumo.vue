@@ -40,8 +40,8 @@ const mudanca = computed(() => {
 const comparacao = computed(() => `${props.item.mes_anterior ? `Em ${props.item.mes_anterior}` : 'Período anterior'}: ${formatar(props.item.anterior, props.item.formato)}`);
 
 const cor = computed(() => ({
-    bom: 'text-[#006c10]',
-    ruim: 'text-[#b42324]',
+    bom: 'text-positivo',
+    ruim: 'text-negativo',
     neutro: 'text-gray-500',
 }[props.item.variacao?.sentido ?? 'neutro']));
 </script>

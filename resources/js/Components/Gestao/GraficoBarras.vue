@@ -62,13 +62,13 @@ function caminho(b) {
                 {{ verTabela ? 'Ver gráfico' : 'Ver tabela' }}
             </button>
         </div>
-        <p class="text-xs text-[#666666]">Total no período: {{ formatar(total, formato) }}</p>
+        <p class="text-xs text-apoio">Total no período: {{ formatar(total, formato) }}</p>
 
         <div v-if="!verTabela" class="relative mt-2" @mouseleave="ativo = null">
             <svg :viewBox="`0 0 ${largura} ${altura}`" class="w-full" :style="{ height: altura + 'px' }" preserveAspectRatio="none" role="img" :aria-label="`${titulo}: total ${formatar(total, formato)}`">
-                <line :x1="margem.esquerda" :x2="largura - margem.direita" :y1="margem.topo" :y2="margem.topo" stroke="#e7e7e7" stroke-width="1" vector-effect="non-scaling-stroke" />
-                <line :x1="margem.esquerda" :x2="largura - margem.direita" :y1="margem.topo + alturaPlot" :y2="margem.topo + alturaPlot" stroke="#c2c2c2" stroke-width="1" vector-effect="non-scaling-stroke" />
-                <path v-for="(b, i) in barras" :key="b.data" :d="caminho(b)" :fill="ativo === null || ativo === i ? '#257de0' : '#92bff0'" />
+                <line :x1="margem.esquerda" :x2="largura - margem.direita" :y1="margem.topo" :y2="margem.topo" class="stroke-grade" stroke-width="1" vector-effect="non-scaling-stroke" />
+                <line :x1="margem.esquerda" :x2="largura - margem.direita" :y1="margem.topo + alturaPlot" :y2="margem.topo + alturaPlot" class="stroke-eixo" stroke-width="1" vector-effect="non-scaling-stroke" />
+                <path v-for="(b, i) in barras" :key="b.data" :d="caminho(b)" :class="ativo === null || ativo === i ? 'fill-grafico' : 'fill-grafico-suave'" />
                 <rect
                     v-for="(b, i) in barras"
                     :key="'alvo' + b.data"
@@ -80,23 +80,23 @@ function caminho(b) {
                     @mouseenter="ativo = i"
                 />
             </svg>
-            <div class="flex justify-between text-[11px] text-[#666666] -mt-4 px-1 pointer-events-none">
+            <div class="flex justify-between text-[11px] text-apoio -mt-4 px-1 pointer-events-none">
                 <span v-for="r in rotulosEixo" :key="r.texto">{{ r.texto }}</span>
             </div>
-            <p class="absolute top-0 right-0 text-[11px] text-[#666666]">máx. {{ formatar(maximo, formato) }}</p>
+            <p class="absolute top-0 right-0 text-[11px] text-apoio">máx. {{ formatar(maximo, formato) }}</p>
             <div
                 v-if="ativo !== null"
                 class="absolute -top-2 pointer-events-none bg-white border border-gray-200 shadow rounded px-2 py-1 text-xs text-gray-900 whitespace-nowrap"
                 :style="{ left: `min(calc(${((barras[ativo].x + barras[ativo].w / 2) / largura) * 100}% - 40px), calc(100% - 120px))` }"
             >
-                <span class="text-[#666666]">{{ dataBr(barras[ativo].data) }}</span>
+                <span class="text-apoio">{{ dataBr(barras[ativo].data) }}</span>
                 <strong class="ms-1">{{ formatar(barras[ativo].valor, formato) }}</strong>
             </div>
         </div>
 
         <div v-else class="mt-2 max-h-56 overflow-y-auto">
             <table class="w-full text-xs">
-                <thead><tr class="text-left text-[#666666]"><th class="py-1">Dia</th><th class="py-1 text-right">Valor</th></tr></thead>
+                <thead><tr class="text-left text-apoio"><th class="py-1">Dia</th><th class="py-1 text-right">Valor</th></tr></thead>
                 <tbody>
                     <tr v-for="p in pontos" :key="p.data" class="border-t border-gray-100">
                         <td class="py-1">{{ dataBr(p.data) }}</td>

@@ -9,6 +9,7 @@ use App\Http\Controllers\MetaController;
 use App\Http\Controllers\NumeroMensalController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\SincronizacaoController;
+use App\Http\Controllers\TemaController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,8 @@ Route::middleware([
         Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
         Route::post('/usuarios/{usuario}/link-senha', [UsuarioController::class, 'linkSenha'])->name('usuarios.link-senha');
     });
+
+    Route::put('/perfil/tema', [TemaController::class, 'update'])->name('perfil.tema');
 
     Route::post('/sincronizar', [SincronizacaoController::class, 'store'])->middleware('throttle:6,1')->name('sincronizar');
 });

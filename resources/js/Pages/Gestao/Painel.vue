@@ -37,7 +37,7 @@ function editarEstrategia(e) {
         <div class="py-8">
             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-8">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-sm px-4 sm:px-0">
-                    <span v-if="sincronizacao && !sincronizacao.sucesso" class="text-[#b42324]">
+                    <span v-if="sincronizacao && !sincronizacao.sucesso" class="text-negativo">
                         ⚠ A última busca no site falhou: {{ sincronizacao.erro }}
                     </span>
                     <span v-else-if="buscada_em" class="text-gray-500">Dados do site de {{ dataHora(buscada_em) }}. Atualiza sozinho a cada hora.</span>
@@ -70,7 +70,7 @@ function editarEstrategia(e) {
                             <div class="mt-4 pt-3 border-t border-gray-100 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600">
                                 <span>Metas: {{ a.metas_atingidas }} de {{ a.metas_total }} atingidas</span>
                                 <span>Estratégias em curso: {{ a.estrategias_ativas }}</span>
-                                <span v-if="a.estrategias_atrasadas" class="text-[#b42324]">⚠ {{ a.estrategias_atrasadas }} atrasada(s)</span>
+                                <span v-if="a.estrategias_atrasadas" class="text-negativo">⚠ {{ a.estrategias_atrasadas }} atrasada(s)</span>
                             </div>
                         </div>
                     </div>
@@ -88,7 +88,7 @@ function editarEstrategia(e) {
                     </div>
                     <div class="bg-white rounded-lg shadow p-4">
                         <p class="text-sm text-gray-600">Estratégias atrasadas</p>
-                        <p class="text-2xl font-semibold mt-1 tabular-nums" :class="estrategias.atrasadas ? 'text-[#b42324]' : 'text-gray-900'">
+                        <p class="text-2xl font-semibold mt-1 tabular-nums" :class="estrategias.atrasadas ? 'text-negativo' : 'text-gray-900'">
                             <span v-if="estrategias.atrasadas" aria-hidden="true">⚠ </span>{{ estrategias.atrasadas }}
                         </p>
                     </div>
