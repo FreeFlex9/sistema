@@ -27,7 +27,11 @@ Gestão (GEROT). Interface e nomes em português.
   `tailwind.cores.js`, que troca as classes normais do Tailwind (`bg-white`, `text-gray-600`, `bg-amber-100`...) por variáveis.
   Tela nova já sai certa nos dois temas sem `dark:`; não use cor fixa (`text-[#...]`, `fill="#..."`), e sim `text-negativo`,
   `text-positivo`, `text-apoio`, `bg-grafico` etc.
-- Cadastro aberto desligado: usuários com `php artisan usuario:criar {email} {nome}`.
+- **Usuários e permissões por área** (`/usuarios`, só o administrador, `users.admin`/`areas`/`ativo`): ele cria, desativa e escolhe as
+  áreas de cada pessoa. A dashboard (resumo de todas as áreas) é aberta a todos; áreas, estratégias, metas e Atendimento (área
+  Suporte) exigem a área liberada: `User::podeVerArea()`, gates `ver-area`, `atender` e `gerenciar-usuarios`, `permissoes` no Inertia.
+  Sem e-mail configurado, a senha é criada por link (24 h) que o administrador copia e envia.
+- Cadastro aberto desligado: primeiro administrador com `php artisan usuario:criar {email} {nome} --admin`.
 
 <laravel-boost-guidelines>
 === foundation rules ===

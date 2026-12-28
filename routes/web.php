@@ -9,6 +9,7 @@ use App\Http\Controllers\MetaController;
 use App\Http\Controllers\PainelController;
 use App\Http\Controllers\SincronizacaoController;
 use App\Http\Controllers\TemaController;
+use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -46,6 +47,13 @@ Route::middleware([
     Route::post('/comunicacao/{conversa}/mensagens', [ComunicacaoController::class, 'responder'])->middleware('throttle:60,1')->name('comunicacao.responder');
     Route::patch('/comunicacao/{conversa}', [ComunicacaoController::class, 'atualizar'])->name('comunicacao.atualizar');
     Route::put('/perfil/tema', [TemaController::class, 'update'])->name('perfil.tema');
+
+    Route::middleware('can:gerenciar-usuarios')->group(function () {
+        Route::get('/usuarios', [UsuarioController::class, 'index'])->name('usuarios.index');
+        Route::post('/usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::put('/usuarios/{usuario}', [UsuarioController::class, 'update'])->name('usuarios.update');
+        Route::post('/usuarios/{usuario}/link-senha', [UsuarioController::class, 'linkSenha'])->name('usuarios.link-senha');
+    });
 
     Route::post('/sincronizar', [SincronizacaoController::class, 'store'])->middleware('throttle:6,1')->name('sincronizar');
 });
